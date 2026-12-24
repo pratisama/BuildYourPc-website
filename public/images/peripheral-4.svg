@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 280 200" width="280" height="200" fill="none">
+  <rect width="280" height="200" fill="#171C24"/>
+  <rect x="0.5" y="0.5" width="279" height="199" fill="none" stroke="#28313E"/>
+  
+      <path d="M88 118 A52 52 0 0 1 192 118" fill="none" stroke="#435061" stroke-width="8" stroke-linecap="round"/>
+      <rect x="76" y="102" width="22" height="42" rx="10" fill="#222A35" stroke="#56D6B0" stroke-width="1.5"/>
+      <rect x="182" y="102" width="22" height="42" rx="10" fill="#222A35" stroke="#56D6B0" stroke-width="1.5"/>
+  <text x="16" y="184" font-family="ui-monospace, SFMono-Regular, monospace" font-size="10" fill="#7C8A9C" letter-spacing="1.2">GEAR // SAMPLE</text>
+</svg>

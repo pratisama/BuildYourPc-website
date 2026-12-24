@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 280 200" width="280" height="200" fill="none">
+  <rect width="280" height="200" fill="#171C24"/>
+  <rect x="0.5" y="0.5" width="279" height="199" fill="none" stroke="#28313E"/>
+  
+      <rect x="68" y="48" width="144" height="104" rx="8" fill="#141922" stroke="#435061" stroke-width="2"/>
+      <circle cx="122" cy="100" r="34" fill="#222A35" stroke="#E8B96B" stroke-width="1.5"/>
+      <circle cx="122" cy="100" r="10" fill="#101318" stroke="#435061"/>
+      <rect x="170" y="68" width="24" height="16" rx="2" fill="#222A35" stroke="#435061"/>
+      <rect x="170" y="92" width="24" height="16" rx="2" fill="#222A35" stroke="#E8B96B" stroke-opacity="0.8"/>
+      <rect x="170" y="116" width="24" height="16" rx="2" fill="#222A35" stroke="#435061"/>
+  <text x="16" y="184" font-family="ui-monospace, SFMono-Regular, monospace" font-size="10" fill="#7C8A9C" letter-spacing="1.2">PSU // SAMPLE</text>
+</svg>

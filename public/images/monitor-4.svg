@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 280 200" width="280" height="200" fill="none">
+  <rect width="280" height="200" fill="#171C24"/>
+  <rect x="0.5" y="0.5" width="279" height="199" fill="none" stroke="#28313E"/>
+  
+      <rect x="46" y="42" width="188" height="106" rx="8" fill="#141922" stroke="#435061" stroke-width="2"/>
+      <rect x="54" y="50" width="172" height="90" rx="4" fill="#1B222C" stroke="#8B9CF7" stroke-width="1" stroke-opacity="0.6"/>
+      <line x1="140" y1="148" x2="140" y2="164" stroke="#435061" stroke-width="6"/>
+      <line x1="106" y1="166" x2="174" y2="166" stroke="#8B9CF7" stroke-width="3" stroke-linecap="round"/>
+  <text x="16" y="184" font-family="ui-monospace, SFMono-Regular, monospace" font-size="10" fill="#7C8A9C" letter-spacing="1.2">DISPLAY // SAMPLE</text>
+</svg>

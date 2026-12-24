@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 280 200" width="280" height="200" fill="none">
+  <rect width="280" height="200" fill="#171C24"/>
+  <rect x="0.5" y="0.5" width="279" height="199" fill="none" stroke="#28313E"/>
+  
+      <rect x="82" y="42" width="116" height="116" rx="10" fill="#141922" stroke="#435061" stroke-width="2"/>
+      <rect x="96" y="56" width="88" height="88" rx="6" fill="#222A35" stroke="#56D6B0" stroke-width="1.5" stroke-opacity="0.8"/>
+      <rect x="116" y="76" width="48" height="48" rx="4" fill="#101318" stroke="#303946" stroke-width="1.5"/>
+      <line x1="126" y1="90" x2="154" y2="90" stroke="#56D6B0" stroke-width="2"/>
+      <line x1="126" y1="100" x2="148" y2="100" stroke="#A3ADBA" stroke-width="1.5" stroke-opacity="0.7"/>
+      <line x1="126" y1="110" x2="142" y2="110" stroke="#7C8A9C" stroke-width="1.5" stroke-opacity="0.6"/>
+      <circle cx="90" cy="50" r="2.5" fill="#56D6B0" opacity="0.6"/>
+  <text x="16" y="184" font-family="ui-monospace, SFMono-Regular, monospace" font-size="10" fill="#7C8A9C" letter-spacing="1.2">CPU // SAMPLE</text>
+</svg>

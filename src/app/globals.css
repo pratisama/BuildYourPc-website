@@ -1,0 +1,143 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    color-scheme: dark;
+
+    /* Surfaces (4-step dim slate ladder) */
+    --bg-canvas: #101318;
+    --bg-secondary: #141922;
+    --bg-surface-1: #1B222C;
+    --bg-surface-2: #222A35;
+
+    /* Borders */
+    --border-subtle: #303946;
+    --border-strong: #435061;
+
+    /* Text */
+    --text-primary: #F1F3F5;
+    --text-secondary: #A3ADBA;
+    --text-muted: #7C8A9C;
+
+    /* Accents */
+    --accent-primary: #56D6B0;
+    --accent-primary-hover: #75E5C4;
+    --accent-on-primary: #0B1412;
+    --accent-secondary: #8B9CF7;
+
+    /* Semantic compatibility */
+    --status-ok: #52C99A;
+    --status-ok-bg: rgba(82, 201, 154, 0.12);
+    --status-warn: #E8B96B;
+    --status-warn-bg: rgba(232, 185, 107, 0.12);
+    --status-error: #EF7777;
+    --status-error-bg: rgba(239, 119, 119, 0.12);
+    --status-info: #8B9CF7;
+    --status-info-bg: rgba(139, 156, 247, 0.12);
+
+    /* Scrollbar */
+    scrollbar-color: #303946 #101318;
+    scrollbar-width: thin;
+  }
+
+  @supports not (scrollbar-color: auto) {
+    ::-webkit-scrollbar {
+      width: 10px;
+      height: 10px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #101318;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #303946;
+      border-radius: 999px;
+      border: 2px solid #101318;
+    }
+  }
+
+  html {
+    background-color: var(--bg-canvas);
+    color: var(--text-primary);
+    font-feature-settings: "calt", "kern", "liga";
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    scroll-behavior: smooth;
+  }
+
+  body {
+    background-color: var(--bg-canvas);
+    color: var(--text-primary);
+    min-height: 100svh;
+    overflow-x: clip;
+  }
+
+  ::selection {
+    background-color: rgba(86, 214, 176, 0.25);
+    color: var(--text-primary);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--accent-primary);
+    outline-offset: 2px;
+  }
+
+  input,
+  select,
+  textarea {
+    accent-color: var(--accent-primary);
+  }
+
+  h1, h2, h3 {
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+@theme inline {
+  --color-canvas: var(--bg-canvas);
+  --color-secondary: var(--bg-secondary);
+  --color-surface-1: var(--bg-surface-1);
+  --color-surface-2: var(--bg-surface-2);
+  --color-border-subtle: var(--border-subtle);
+  --color-border-strong: var(--border-strong);
+  --color-text-primary: var(--text-primary);
+  --color-text-secondary: var(--text-secondary);
+  --color-text-muted: var(--text-muted);
+  --color-accent: var(--accent-primary);
+  --color-accent-hover: var(--accent-primary-hover);
+  --color-accent-ink: var(--accent-on-primary);
+  --color-accent-secondary: var(--accent-secondary);
+  --color-status-ok: var(--status-ok);
+  --color-status-ok-bg: var(--status-ok-bg);
+  --color-status-warn: var(--status-warn);
+  --color-status-warn-bg: var(--status-warn-bg);
+  --color-status-error: var(--status-error);
+  --color-status-error-bg: var(--status-error-bg);
+  --color-status-info: var(--status-info);
+  --color-status-info-bg: var(--status-info-bg);
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, monospace;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.caret-accent {
+  caret-color: var(--accent-primary);
+}
