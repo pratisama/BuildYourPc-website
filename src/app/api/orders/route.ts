@@ -17,7 +17,7 @@ const createOrderSchema = z.object({
 
 export async function GET() {
   try {
-    return NextResponse.json({ orders: listOrders() });
+    return NextResponse.json({ orders: await listOrders() });
   } catch (err) {
     console.error("GET /api/orders failed:", err);
     return NextResponse.json({ error: "Failed to load orders" }, { status: 500 });
@@ -35,7 +35,7 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const order = createOrderFromCart(parsed.data);
+    const order = await createOrderFromCart(parsed.data);
     if (!order) {
       return NextResponse.json(
         { error: "Your cart is empty. Add components or a build first." },

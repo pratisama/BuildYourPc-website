@@ -17,7 +17,7 @@ export default async function BuildDetailPage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
-  const build = getBuildById(id);
+  const build = await getBuildById(id);
   if (!build) notFound();
 
   return (

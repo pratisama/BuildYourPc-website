@@ -14,7 +14,7 @@ export async function POST(
     } catch {
       // Optional body
     }
-    const build = cloneBuild(id, name);
+    const build = await cloneBuild(id, name);
     if (!build) {
       return NextResponse.json({ error: "Source build not found" }, { status: 404 });
     }

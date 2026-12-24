@@ -47,8 +47,8 @@ export async function GET(
   const { id } = await context.params;
   const build =
     id === "bld-active-draft"
-      ? getBuildById(id) ?? createEmptyDraftSnapshot()
-      : getBuildById(id);
+      ? (await getBuildById(id)) ?? createEmptyDraftSnapshot()
+      : await getBuildById(id);
   if (!build) {
     return NextResponse.json({ error: "Build not found" }, { status: 404 });
   }
@@ -71,21 +71,21 @@ export async function PATCH(
     }
 
     const data = parsed.data;
-    if (id === "bld-active-draft") getOrCreateDraftBuild(id);
+    if (id === "bld-active-draft") await getOrCreateDraftBuild(id);
     let build = null;
     if (data.action === "meta") {
-      build = updateBuildMeta(id, data);
+      build = await updateBuildMeta(id, data);
     } else if (data.action === "set_item") {
-      build = setBuildItem({ buildId: id, ...data });
+      build = await setBuildItem({ buildId: id, ...data });
     } else if (data.action === "update_item") {
-      build = updateBuildItemById(id, data.itemId, {
+      build = await updateBuildItemById(id, data.itemId, {
         listingId: data.listingId,
         quantity: data.quantity,
       });
     } else if (data.action === "remove_item") {
-      build = removeBuildItem(id, data.itemId);
+      build = await removeBuildItem(id, data.itemId);
     } else if (data.action === "clear") {
-      build = clearBuildItems(id);
+      build = await clearBuildItems(id);
     }
 
     if (!build) {

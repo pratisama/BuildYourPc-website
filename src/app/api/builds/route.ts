@@ -20,7 +20,7 @@ export async function GET(req: NextRequest) {
       | "prebuilt"
       | "saved"
       | "all";
-    const builds = queryBuilds({ type, search: sp.get("search") ?? undefined });
+    const builds = await queryBuilds({ type, search: sp.get("search") ?? undefined });
     return NextResponse.json({ builds, total: builds.length });
   } catch (err) {
     console.error("GET /api/builds failed:", err);
@@ -38,7 +38,7 @@ export async function POST(req: NextRequest) {
         { status: 400 }
       );
     }
-    const build = createBuild(parsed.data);
+    const build = await createBuild(parsed.data);
     return NextResponse.json({ build }, { status: 201 });
   } catch (err) {
     console.error("POST /api/builds failed:", err);

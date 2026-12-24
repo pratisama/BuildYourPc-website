@@ -38,11 +38,17 @@ const CAT_ICON: Record<ComponentCategory, React.ComponentType<{ className?: stri
   peripheral: Keyboard,
 };
 
-export default function HomePage() {
-  const heroBuild = getBuildById("bld-idea-1440p");
-  const ideaBuilds = queryBuilds({ type: "ideas" }).slice(0, 3);
-  const customRigs = queryBuilds({ type: "custom" }).slice(0, 2);
-  const prebuilts = queryBuilds({ type: "prebuilt" }).slice(0, 2);
+export default async function HomePage() {
+  const [heroBuild, ideaBuildsAll, customRigsAll, prebuiltsAll] =
+    await Promise.all([
+      getBuildById("bld-idea-1440p"),
+      queryBuilds({ type: "ideas" }),
+      queryBuilds({ type: "custom" }),
+      queryBuilds({ type: "prebuilt" }),
+    ]);
+  const ideaBuilds = ideaBuildsAll.slice(0, 3);
+  const customRigs = customRigsAll.slice(0, 2);
+  const prebuilts = prebuiltsAll.slice(0, 2);
 
   return (
     <div>

@@ -15,7 +15,7 @@ export async function GET(req: NextRequest) {
     const minPriceRaw = sp.get("minPrice");
     const maxPriceRaw = sp.get("maxPrice");
 
-    const products = queryProducts({
+    const products = await queryProducts({
       category,
       search: sp.get("search") ?? undefined,
       brand: sp.get("brand") ?? undefined,
@@ -38,7 +38,7 @@ export async function GET(req: NextRequest) {
       buildId: sp.get("buildId") ?? undefined,
     });
 
-    const brands = getCategoryBrands(category);
+    const brands = await getCategoryBrands(category);
     return NextResponse.json({ products, brands, total: products.length });
   } catch (err) {
     console.error("GET /api/products failed:", err);

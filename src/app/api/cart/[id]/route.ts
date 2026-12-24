@@ -16,7 +16,7 @@ export async function PATCH(
   if (!parsed.success) {
     return NextResponse.json({ error: "Invalid quantity" }, { status: 400 });
   }
-  return NextResponse.json(updateCartItemQty(id, parsed.data.quantity));
+  return NextResponse.json(await updateCartItemQty(id, parsed.data.quantity));
 }
 
 export async function DELETE(
@@ -24,5 +24,5 @@ export async function DELETE(
   context: { params: Promise<{ id: string }> }
 ) {
   const { id } = await context.params;
-  return NextResponse.json(removeCartItem(id));
+  return NextResponse.json(await removeCartItem(id));
 }

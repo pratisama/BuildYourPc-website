@@ -61,7 +61,7 @@ export default async function ProductDetailPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const product = getProductBySlugOrId(slug);
+  const product = await getProductBySlugOrId(slug);
   if (!product) notFound();
 
   const specEntries = Object.entries(product.specs).filter(

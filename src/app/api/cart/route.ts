@@ -12,7 +12,7 @@ const addSchema = z.object({
 
 export async function GET() {
   try {
-    return NextResponse.json(getCart());
+    return NextResponse.json(await getCart());
   } catch (err) {
     console.error("GET /api/cart failed:", err);
     return NextResponse.json({ error: "Failed to load cart" }, { status: 500 });
@@ -29,7 +29,7 @@ export async function POST(req: NextRequest) {
         { status: 400 }
       );
     }
-    const cart = addToCart(parsed.data);
+    const cart = await addToCart(parsed.data);
     return NextResponse.json(cart);
   } catch (err) {
     console.error("POST /api/cart failed:", err);
@@ -38,5 +38,5 @@ export async function POST(req: NextRequest) {
 }
 
 export async function DELETE() {
-  return NextResponse.json(clearCart());
+  return NextResponse.json(await clearCart());
 }

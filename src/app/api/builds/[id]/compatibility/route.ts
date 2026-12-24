@@ -6,7 +6,7 @@ export async function GET(
   context: { params: Promise<{ id: string }> }
 ) {
   const { id } = await context.params;
-  const build = getBuildById(id);
+  const build = await getBuildById(id);
   if (!build) {
     return NextResponse.json({ error: "Build not found" }, { status: 404 });
   }

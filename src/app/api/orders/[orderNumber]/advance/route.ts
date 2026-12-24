@@ -6,7 +6,7 @@ export async function POST(
   context: { params: Promise<{ orderNumber: string }> }
 ) {
   const { orderNumber } = await context.params;
-  const order = advanceOrderStatus(orderNumber);
+  const order = await advanceOrderStatus(orderNumber);
   if (!order) {
     return NextResponse.json({ error: "Order not found" }, { status: 404 });
   }

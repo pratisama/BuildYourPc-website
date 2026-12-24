@@ -4,8 +4,8 @@ import { BuildCard } from "@/components/builds/BuildCard";
 
 export const dynamic = "force-dynamic";
 
-export default function CustomPCsPage() {
-  const rigs = queryBuilds({ type: "custom" });
+export default async function CustomPCsPage() {
+  const rigs = await queryBuilds({ type: "custom" });
   return (
     <div className="mx-auto max-w-[1280px] px-4 py-8 sm:px-6">
       <div className="mb-6">

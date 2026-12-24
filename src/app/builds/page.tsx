@@ -14,7 +14,7 @@ export default async function BuildsPage({
   const tab = sp.tab ?? "ideas";
   const filterType =
     tab === "saved" ? "saved" : tab === "curated" ? "curated" : tab === "community" ? "community" : "ideas";
-  const builds = queryBuilds({ type: filterType });
+  const builds = await queryBuilds({ type: filterType });
 
   const tabs = [
     { key: "ideas", label: "All Ideas" },
