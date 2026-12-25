@@ -2,7 +2,7 @@ import React from "react";
 import { queryBuilds } from "@/lib/db";
 import { BuildCard } from "@/components/builds/BuildCard";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 60;
 
 export default async function CustomPCsPage() {
   const rigs = await queryBuilds({ type: "custom" });

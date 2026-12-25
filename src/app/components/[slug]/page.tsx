@@ -7,7 +7,7 @@ import { CATEGORY_META } from "@/types";
 import { formatINRFromPaise } from "@/lib/format";
 import { ProductDetailActions } from "@/components/catalogue/ProductDetailActions";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 60;
 
 const SPEC_LABELS: Record<string, string> = {
   socket: "Socket",

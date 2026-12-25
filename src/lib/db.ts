@@ -123,7 +123,14 @@ function mapProductRow(
   };
 }
 
+let sellerCache: { data: Map<string, Seller>; expiresAt: number } | null = null;
+const SELLER_CACHE_TTL_MS = 60_000;
+
 async function fetchSellerMap(): Promise<Map<string, Seller>> {
+  const now = Date.now();
+  if (sellerCache && sellerCache.expiresAt > now) {
+    return sellerCache.data;
+  }
   const sb = getSupabase();
   const { data } = await sb.from("sellers").select("*");
   const map = new Map<string, Seller>();
@@ -131,7 +138,38 @@ async function fetchSellerMap(): Promise<Map<string, Seller>> {
     const s = mapSellerRow(r);
     map.set(s.id, s);
   }
+  sellerCache = { data: map, expiresAt: now + SELLER_CACHE_TTL_MS };
   return map;
+}
+
+async function hydrateProductsByIds(
+  productIds: string[],
+  existingSellerMap?: Map<string, Seller>
+): Promise<Map<string, ProductWithOffers>> {
+  const uniqueIds = Array.from(new Set(productIds.filter(Boolean)));
+  const result = new Map<string, ProductWithOffers>();
+  if (uniqueIds.length === 0) return result;
+
+  const sb = getSupabase();
+  const [{ data: prodRows }, { data: listingRows }, sellerMap] = await Promise.all([
+    sb.from("products").select("*").in("id", uniqueIds),
+    sb.from("listings").select("*").in("product_id", uniqueIds),
+    existingSellerMap ? Promise.resolve(existingSellerMap) : fetchSellerMap(),
+  ]);
+
+  const offersByProduct = new Map<string, Listing[]>();
+  for (const lr of (listingRows ?? []) as Array<Record<string, unknown>>) {
+    const l = mapListingRow(lr, sellerMap);
+    const arr = offersByProduct.get(l.productId) ?? [];
+    arr.push(l);
+    offersByProduct.set(l.productId, arr);
+  }
+
+  for (const r of (prodRows ?? []) as Array<Record<string, unknown>>) {
+    const p = mapProductRow(r, offersByProduct.get(String(r.id)) ?? []);
+    result.set(p.id, p);
+  }
+  return result;
 }
 
 // ===== Products API =====
@@ -379,28 +417,15 @@ export async function getOrCreateDraftBuild(
   return createBuild({ name: "My Custom Build" });
 }
 
-export async function getBuildById(
-  idOrSlug: string
-): Promise<BuildDetailed | null> {
-  const sb = getSupabase();
-  const { data: bRow } = await sb
-    .from("builds")
-    .select("*")
-    .or(`id.eq.${idOrSlug},share_slug.eq.${idOrSlug}`)
-    .limit(1)
-    .maybeSingle();
-
-  if (!bRow) return null;
-
+function assembleBuild(
+  bRow: Record<string, unknown>,
+  biRows: Array<Record<string, unknown>>,
+  productMap: Map<string, ProductWithOffers>
+): BuildDetailed {
   const buildId = String(bRow.id);
-  const { data: biRows } = await sb
-    .from("build_items")
-    .select("*")
-    .eq("build_id", buildId);
-
   const items: BuildItemDetailed[] = [];
-  for (const bi of (biRows ?? []) as Array<Record<string, unknown>>) {
-    const product = await getProductBySlugOrId(String(bi.product_id));
+  for (const bi of biRows) {
+    const product = productMap.get(String(bi.product_id));
     if (!product) continue;
     const selectedOffer =
       product.offers.find((o) => o.id === String(bi.listing_id)) ??
@@ -453,6 +478,53 @@ export async function getBuildById(
   };
 }
 
+async function hydrateBuildsFromRows(
+  bRows: Array<Record<string, unknown>>
+): Promise<BuildDetailed[]> {
+  if (bRows.length === 0) return [];
+  const sb = getSupabase();
+  const buildIds = bRows.map((r) => String(r.id));
+
+  const { data: allBiRows } = await sb
+    .from("build_items")
+    .select("*")
+    .in("build_id", buildIds);
+
+  const biList = (allBiRows ?? []) as Array<Record<string, unknown>>;
+  const productIds = biList.map((bi) => String(bi.product_id));
+  const productMap = await hydrateProductsByIds(productIds);
+
+  const biByBuild = new Map<string, Array<Record<string, unknown>>>();
+  for (const bi of biList) {
+    const bid = String(bi.build_id);
+    const arr = biByBuild.get(bid) ?? [];
+    arr.push(bi);
+    biByBuild.set(bid, arr);
+  }
+
+  return bRows.map((bRow) =>
+    assembleBuild(bRow, biByBuild.get(String(bRow.id)) ?? [], productMap)
+  );
+}
+
+export async function getBuildById(
+  idOrSlug: string
+): Promise<BuildDetailed | null> {
+  const sb = getSupabase();
+  const { data: bRow } = await sb
+    .from("builds")
+    .select("*")
+    .or(`id.eq.${idOrSlug},share_slug.eq.${idOrSlug}`)
+    .limit(1)
+    .maybeSingle();
+
+  if (!bRow) return null;
+  const [hydrated] = await hydrateBuildsFromRows([
+    bRow as Record<string, unknown>,
+  ]);
+  return hydrated ?? null;
+}
+
 export async function queryBuilds(
   filter: {
     type?:
@@ -464,12 +536,13 @@ export async function queryBuilds(
       | "saved"
       | "all";
     search?: string;
+    limit?: number;
   } = {}
 ): Promise<BuildDetailed[]> {
   const sb = getSupabase();
   let query = sb
     .from("builds")
-    .select("id, name, purpose, description")
+    .select("*")
     .order("updated_at", { ascending: false });
 
   if (filter.type === "curated") query = query.eq("is_curated", true);
@@ -486,26 +559,27 @@ export async function queryBuilds(
       .eq("is_prebuilt", false);
   }
 
+  if (filter.limit && (!filter.search || !filter.search.trim())) {
+    query = query.limit(filter.limit);
+  }
+
   const { data: rows } = await query;
-  let filtered = (rows ?? []) as Array<{
-    id: string;
-    name: string;
-    purpose: string;
-    description: string;
-  }>;
+  let filtered = (rows ?? []) as Array<Record<string, unknown>>;
 
   if (filter.search && filter.search.trim()) {
     const q = filter.search.trim().toLowerCase();
     filtered = filtered.filter(
       (r) =>
-        r.name.toLowerCase().includes(q) ||
-        r.purpose.toLowerCase().includes(q) ||
-        r.description.toLowerCase().includes(q)
+        String(r.name ?? "").toLowerCase().includes(q) ||
+        String(r.purpose ?? "").toLowerCase().includes(q) ||
+        String(r.description ?? "").toLowerCase().includes(q)
     );
+    if (filter.limit) {
+      filtered = filtered.slice(0, filter.limit);
+    }
   }
 
-  const detailed = await Promise.all(filtered.map((r) => getBuildById(r.id)));
-  return detailed.filter((b): b is BuildDetailed => b !== null);
+  return hydrateBuildsFromRows(filtered);
 }
 
 export async function createBuild(input: {
@@ -737,14 +811,51 @@ export async function getCart(): Promise<CartResponse> {
     .select("*")
     .order("created_at", { ascending: false });
 
+  const cartRows = (rows ?? []) as Array<Record<string, unknown>>;
+  if (cartRows.length === 0) {
+    return {
+      items: [],
+      pricing: calculatePricingSummary([]),
+      itemCount: 0,
+    };
+  }
+
+  const componentProductIds = cartRows
+    .filter((r) => String(r.item_type) !== "build" && r.product_id)
+    .map((r) => String(r.product_id));
+  const buildIds = Array.from(
+    new Set(
+      cartRows
+        .filter((r) => String(r.item_type) === "build" && r.build_id)
+        .map((r) => String(r.build_id))
+    )
+  );
+
+  const [productMap, buildsList] = await Promise.all([
+    hydrateProductsByIds(componentProductIds),
+    buildIds.length > 0
+      ? sb
+          .from("builds")
+          .select("*")
+          .in("id", buildIds)
+          .then(({ data }) =>
+            hydrateBuildsFromRows((data ?? []) as Array<Record<string, unknown>>)
+          )
+      : Promise.resolve([] as BuildDetailed[]),
+  ]);
+
+  const buildMap = new Map<string, BuildDetailed>(
+    buildsList.map((b) => [b.id, b])
+  );
+
   const items: CartItemDetailed[] = [];
-  for (const r of (rows ?? []) as Array<Record<string, unknown>>) {
+  for (const r of cartRows) {
     const id = String(r.id);
     const itemType = String(r.item_type) === "build" ? "build" : "component";
     const quantity = Math.max(1, Number(r.quantity));
 
     if (itemType === "component" && r.product_id) {
-      const product = await getProductBySlugOrId(String(r.product_id));
+      const product = productMap.get(String(r.product_id));
       if (!product) continue;
       const offer =
         product.offers.find((o) => o.id === String(r.listing_id)) ??
@@ -767,7 +878,7 @@ export async function getCart(): Promise<CartResponse> {
         imageUrl: product.imageUrl,
       });
     } else if (itemType === "build" && r.build_id) {
-      const build = await getBuildById(String(r.build_id));
+      const build = buildMap.get(String(r.build_id));
       if (!build) continue;
       items.push({
         id,
@@ -1056,9 +1167,67 @@ export async function listOrders(): Promise<OrderDetailed[]> {
     .select("*")
     .order("created_at", { ascending: false })
     .limit(25);
-  return Promise.all(
-    ((rows ?? []) as Array<Record<string, unknown>>).map((r) => mapOrderRow(r))
-  );
+  const orderRows = (rows ?? []) as Array<Record<string, unknown>>;
+  if (orderRows.length === 0) return [];
+
+  const orderIds = orderRows.map((r) => String(r.id));
+  const { data: allEvents } = await sb
+    .from("order_events")
+    .select("*")
+    .in("order_id", orderIds);
+
+  const eventsByOrder = new Map<string, OrderEvent[]>();
+  for (const e of (allEvents ?? []) as Array<Record<string, unknown>>) {
+    const oid = String(e.order_id);
+    const arr = eventsByOrder.get(oid) ?? [];
+    arr.push({
+      id: String(e.id),
+      orderId: oid,
+      status: String(e.status) as OrderStatus,
+      title: String(e.title),
+      description: String(e.description),
+      timestamp: String(e.timestamp ?? ""),
+      completed: Boolean(e.completed),
+    });
+    eventsByOrder.set(oid, arr);
+  }
+
+  return orderRows.map((r) => {
+    const orderId = String(r.id);
+    const events = (eventsByOrder.get(orderId) ?? []).sort(
+      (a, b) =>
+        ORDER_STATUS_SEQUENCE.indexOf(a.status) -
+        ORDER_STATUS_SEQUENCE.indexOf(b.status)
+    );
+    const rawItems = r.items_json;
+    const items: OrderItemSnapshot[] =
+      typeof rawItems === "string"
+        ? (JSON.parse(rawItems) as OrderItemSnapshot[])
+        : ((rawItems as OrderItemSnapshot[]) ?? []);
+
+    return {
+      id: orderId,
+      orderNumber: String(r.order_number),
+      status: String(r.status) as OrderStatus,
+      customerName: String(r.customer_name),
+      customerEmail: String(r.customer_email),
+      customerPhone: String(r.customer_phone),
+      addressLine: String(r.address_line),
+      city: String(r.city),
+      state: String(r.state),
+      pincode: String(r.pincode),
+      paymentMethod: String(r.payment_method),
+      subtotalPaise: Number(r.subtotal_paise),
+      shippingPaise: Number(r.shipping_paise),
+      taxPaise: Number(r.tax_paise),
+      totalPaise: Number(r.total_paise),
+      items,
+      estimatedDelivery: String(r.estimated_delivery),
+      createdAt: String(r.created_at),
+      updatedAt: String(r.updated_at),
+      events,
+    };
+  });
 }
 
 export async function advanceOrderStatus(

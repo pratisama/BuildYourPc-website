@@ -23,7 +23,7 @@ import { BuildCard } from "@/components/builds/BuildCard";
 import ParticleRays from "@/components/home/ParticleRays";
 import FluxLines from "@/components/home/FluxLines";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 60;
 
 const CAT_ICON: Record<ComponentCategory, React.ComponentType<{ className?: string }>> = {
   cpu: Cpu,
@@ -39,16 +39,16 @@ const CAT_ICON: Record<ComponentCategory, React.ComponentType<{ className?: stri
 };
 
 export default async function HomePage() {
-  const [heroBuild, ideaBuildsAll, customRigsAll, prebuiltsAll] =
-    await Promise.all([
-      getBuildById("bld-idea-1440p"),
-      queryBuilds({ type: "ideas" }),
-      queryBuilds({ type: "custom" }),
-      queryBuilds({ type: "prebuilt" }),
-    ]);
-  const ideaBuilds = ideaBuildsAll.slice(0, 3);
-  const customRigs = customRigsAll.slice(0, 2);
-  const prebuilts = prebuiltsAll.slice(0, 2);
+  const [ideaBuilds, customRigs, prebuilts] = await Promise.all([
+    queryBuilds({ type: "ideas", limit: 3 }),
+    queryBuilds({ type: "custom", limit: 2 }),
+    queryBuilds({ type: "prebuilt", limit: 2 }),
+  ]);
+  const heroBuild =
+    ideaBuilds.find((b) => b.id === "bld-idea-1440p") ??
+    (await getBuildById("bld-idea-1440p")) ??
+    ideaBuilds[0] ??
+    null;
 
   return (
     <div>
@@ -63,7 +63,7 @@ export default async function HomePage() {
             particleColor="#ff9270"
             angle={0}
             spread={1.25}
-            particleCount={18000}
+            particleCount={6000}
             sparkle={1.3}
             rippleStrength={1.25}
             intro={true}
